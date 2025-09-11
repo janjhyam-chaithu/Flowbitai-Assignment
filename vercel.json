@@ -1,0 +1,12 @@
+{
+  "builds": [
+    {
+      "src": "apps/api/src/index.ts",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "apps/web/next.config.ts",
+      "use": "@vercel/next"
+    }
+  ]
+}
