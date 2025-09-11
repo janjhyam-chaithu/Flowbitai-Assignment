@@ -23,7 +23,6 @@ export default function DashboardPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [extractedData, setExtractedData] = useState<InvoiceData | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [selectedModel, setSelectedModel] = useState<AIModel>('groq');
   
   const searchParams = useSearchParams();
@@ -47,8 +46,8 @@ export default function DashboardPage() {
           const data = await response.json();
           setExtractedData(data);
           toast.info('Loaded invoice for editing.');
-        } catch (err: any) {
-          toast.error(err.message);
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : 'An unknown error occurred.');
         } finally {
           setIsLoading(false);
         }
@@ -60,7 +59,6 @@ export default function DashboardPage() {
   const handleExtract = async () => {
     if (!selectedFile) { toast.error('Please upload a PDF file first.'); return; }
     setIsLoading(true);
-    setError(null);
     setExtractedData(null);
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -83,9 +81,8 @@ export default function DashboardPage() {
       const data = await extractResponse.json();
       setExtractedData({ ...data, fileId: fileId, fileName: selectedFile.name });
       toast.success('Data extracted successfully!');
-    } catch (err: any) {
-      setError(err.message);
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'An unknown error occurred.');
     } finally {
       setIsLoading(false);
     }
@@ -108,8 +105,8 @@ export default function DashboardPage() {
         throw new Error(errorData.error || 'Failed to save invoice');
       }
       toast.success(`Invoice ${isUpdating ? 'updated' : 'saved'} successfully!`);
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'An unknown error occurred.');
     }
   };
 
@@ -136,7 +133,7 @@ export default function DashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Extracted Data</CardTitle>
             <div className="flex items-center gap-2">
-              <Select onValue-Change={(value: AIModel) => setSelectedModel(value)} defaultValue={selectedModel}>
+              <Select onValueChange={(value: AIModel) => setSelectedModel(value)} defaultValue={selectedModel}>
                 <SelectTrigger className="w-[120px]"><SelectValue placeholder="Select Model" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="groq">Groq (Fast)</SelectItem>
@@ -151,9 +148,12 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="flex-grow overflow-auto">
             {isLoading && <div className="text-center">Processing...</div>}
-            {error && <div className="text-red-500 text-center">{error}</div>}
             {extractedData && <InvoiceForm data={extractedData} setData={setExtractedData} />}
-            {!isLoading && !error && !extractedData && <div className="flex items-center justify-center h-full text-gray-500">Click "Extract with AI" to see the results.</div>}
+            {!isLoading && !extractedData && (
+              <div className="flex items-center justify-center h-full text-gray-500">
+                Click &quot;Extract with AI&quot; to see the results.
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
