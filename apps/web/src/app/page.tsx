@@ -1,10 +1,8 @@
-import { default as nextDynamic } from 'next/dynamic';
 'use client';
 
-import { type InvoiceData } from '@/lib/types';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import dynamic from 'next/dynamic';
+import { default as nextDynamic } from 'next/dynamic';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +10,7 @@ import { PdfUploader } from '@/components/ui/PdfUploader';
 import { InvoiceForm } from '@/components/ui/InvoiceForm';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-
+import { type InvoiceData } from '@/lib/types';
 
 const PdfViewer = nextDynamic(() => import('@/components/ui/PdfViewer').then((mod) => mod.PdfViewer), { 
     ssr: false, 
@@ -24,20 +22,28 @@ type AIModel = 'gemini' | 'groq';
 export default function Home() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  //const [extractedData, setExtractedData] = useState<any | null>(null);
   const [extractedData, setExtractedData] = useState<InvoiceData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedModel, setSelectedModel] = useState<AIModel>('groq');
   
   const searchParams = useSearchParams();
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isClient) return;
+
     const editId = searchParams.get('edit');
     if (editId) {
       const fetchInvoiceForEdit = async () => {
         setIsLoading(true);
         try {
-          const response = await fetch(`http://localhost:8000/api/invoices/${editId}`);
+          // IMPORTANT: Use the production URL environment variable for deployment
+          const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+          const response = await fetch(`${apiUrl}/api/invoices/${editId}`);
           if (!response.ok) throw new Error('Failed to fetch invoice for editing.');
           const data = await response.json();
           setExtractedData(data);
@@ -50,7 +56,7 @@ export default function Home() {
       };
       fetchInvoiceForEdit();
     }
-  }, [searchParams]);
+  }, [searchParams, isClient]);
 
   const handleExtract = async () => {
     if (!selectedFile) { toast.error('Please upload a PDF file first.'); return; }
@@ -58,14 +64,15 @@ export default function Home() {
     setError(null);
     setExtractedData(null);
     try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
       const uploadFormData = new FormData();
       uploadFormData.append('pdf', selectedFile);
-      const uploadResponse = await fetch('http://localhost:8000/api/invoices/upload', { method: 'POST', body: uploadFormData });
+      const uploadResponse = await fetch(`${apiUrl}/api/invoices/upload`, { method: 'POST', body: uploadFormData });
       if (!uploadResponse.ok) throw new Error('Failed to upload file.');
       const uploadResult = await uploadResponse.json();
       const { fileId } = uploadResult;
       toast.info('File uploaded. Starting AI extraction...');
-      const extractResponse = await fetch('http://localhost:8000/api/invoices/extract', {
+      const extractResponse = await fetch(`${apiUrl}/api/invoices/extract`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fileId: fileId, model: selectedModel }),
@@ -87,8 +94,9 @@ export default function Home() {
 
   const handleSave = async () => {
     if (!extractedData) { toast.error('No data to save.'); return; }
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     const isUpdating = extractedData._id;
-    const url = isUpdating ? `http://localhost:8000/api/invoices/${extractedData._id}` : 'http://localhost:8000/api/invoices';
+    const url = isUpdating ? `${apiUrl}/api/invoices/${extractedData._id}` : `${apiUrl}/api/invoices`;
     const method = isUpdating ? 'PUT' : 'POST';
     try {
       const response = await fetch(url, {
