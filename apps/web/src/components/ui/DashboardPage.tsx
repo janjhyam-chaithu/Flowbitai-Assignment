@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { default as nextDynamic } from 'next/dynamic';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +10,7 @@ import { InvoiceForm } from '@/components/ui/InvoiceForm';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { type InvoiceData } from '@/lib/types';
+import { default as nextDynamic } from 'next/dynamic';
 
 const PdfViewer = nextDynamic(() => import('@/components/ui/PdfViewer').then((mod) => mod.PdfViewer), { 
     ssr: false, 
@@ -41,7 +41,6 @@ export default function DashboardPage() {
       const fetchInvoiceForEdit = async () => {
         setIsLoading(true);
         try {
-          // IMPORTANT: Use the production URL environment variable for deployment
           const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
           const response = await fetch(`${apiUrl}/api/invoices/${editId}`);
           if (!response.ok) throw new Error('Failed to fetch invoice for editing.');
@@ -137,7 +136,7 @@ export default function DashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle>Extracted Data</CardTitle>
             <div className="flex items-center gap-2">
-              <Select onValueChange={(value: AIModel) => setSelectedModel(value)} defaultValue={selectedModel}>
+              <Select onValue-Change={(value: AIModel) => setSelectedModel(value)} defaultValue={selectedModel}>
                 <SelectTrigger className="w-[120px]"><SelectValue placeholder="Select Model" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="groq">Groq (Fast)</SelectItem>

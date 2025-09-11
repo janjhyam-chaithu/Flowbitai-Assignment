@@ -1,6 +1,5 @@
 'use client';
 
-import { type InvoiceData } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,21 +7,21 @@ import { Input } from '@/components/ui/input';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { type InvoiceData } from '@/lib/types';
 
 export default function InvoicesPage() {
-  //const [invoices, setInvoices] = useState<any[]>([]);
   const [invoices, setInvoices] = useState<InvoiceData[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
   const fetchInvoices = async () => {
-    // We moved the logic into a memoized function
-    // to be able to call it from multiple places (useEffect, handleDelete)
     setLoading(true);
     try {
       const url = searchTerm 
-        ? `http://localhost:8000/api/invoices?q=${searchTerm}`
-        : 'http://localhost:8000/api/invoices';
+        ? `${apiUrl}/api/invoices?q=${searchTerm}`
+        : `${apiUrl}/api/invoices`;
 
       const response = await fetch(url);
       if (!response.ok) throw new Error('Failed to fetch invoices');
@@ -45,12 +44,11 @@ export default function InvoicesPage() {
   const handleDelete = async (id: string) => {
     if (!confirm('Are you sure you want to delete this invoice?')) return;
     try {
-      const response = await fetch(`http://localhost:8000/api/invoices/${id}`, {
+      const response = await fetch(`${apiUrl}/api/invoices/${id}`, {
         method: 'DELETE',
       });
       if (!response.ok) throw new Error('Failed to delete invoice');
       toast.success('Invoice deleted successfully!');
-      // Refresh the list after deleting
       fetchInvoices();
     } catch (error: any) {
       toast.error(error.message);
