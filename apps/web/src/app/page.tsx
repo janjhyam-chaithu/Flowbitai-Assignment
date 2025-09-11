@@ -1,3 +1,4 @@
+import { default as nextDynamic } from 'next/dynamic';
 'use client';
 
 import { type InvoiceData } from '@/lib/types';
@@ -13,7 +14,7 @@ import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
-const PdfViewer = dynamic(() => import('@/components/ui/PdfViewer').then((mod) => mod.PdfViewer), { 
+const PdfViewer = nextDynamic(() => import('@/components/ui/PdfViewer').then((mod) => mod.PdfViewer), { 
     ssr: false, 
     loading: () => <p className="text-center">Loading PDF viewer...</p> 
 });
