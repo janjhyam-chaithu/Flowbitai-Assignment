@@ -1,5 +1,6 @@
 'use client';
 
+import { type InvoiceData } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
@@ -8,12 +9,12 @@ import { Button } from './button';
 import { Trash2, PlusCircle } from 'lucide-react';
 
 interface InvoiceFormProps {
-  data: any;
-  setData: (data: any) => void;
+  data: InvoiceData;
+  setData: (data: InvoiceData) => void;
 }
 
 export function InvoiceForm({ data, setData }: InvoiceFormProps) {
-  const handleChange = (section: string, field: string, value: string | number) => {
+  const handleChange = (section: 'vendor' | 'invoice', , field: string, value: string | number) => {
     setData({
       ...data,
       [section]: { ...data[section], [field]: value },

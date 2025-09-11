@@ -1,5 +1,6 @@
 'use client';
 
+import { type InvoiceData } from '@/lib/types';
 import { useEffect, useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
 export default function InvoicesPage() {
-  const [invoices, setInvoices] = useState<any[]>([]);
+  //const [invoices, setInvoices] = useState<any[]>([]);
+  const [invoices, setInvoices] = useState<InvoiceData[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -89,13 +91,13 @@ export default function InvoicesPage() {
                     <TableRow key={invoice._id}>
                       <TableCell>{invoice.vendor.name}</TableCell>
                       <TableCell>{invoice.invoice.number}</TableCell>
-                      <TableCell>{new Date(invoice.createdAt).toLocaleDateString()}</TableCell>
+                      <TableCell>{invoice.createdAt ? new Date(invoice.createdAt).toLocaleDateString() : 'N/A'}</TableCell>
                       <TableCell className="text-right">{invoice.invoice.total}</TableCell>
                       <TableCell className="flex justify-center gap-2">
                         <Link href={`/?edit=${invoice._id}`} passHref>
                           <Button variant="outline" size="sm">Edit</Button>
                         </Link>
-                        <Button variant="destructive" size="sm" onClick={() => handleDelete(invoice._id)}>Delete</Button>
+                        <Button variant="destructive" size="sm" onClick={() => handleDelete(invoice._id!)}>Delete</Button>
                       </TableCell>
                     </TableRow>
                   )) : (

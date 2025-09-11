@@ -41,6 +41,7 @@ router.post('/extract', async (req, res) => {
   }
 });
 
+/*
 // ROUTE 3: Save a new invoice record (Create)
 router.post('/', async (req, res) => {
   try {
@@ -48,6 +49,39 @@ router.post('/', async (req, res) => {
     await newInvoice.save();
     res.status(201).json({ message: 'Invoice saved!', invoice: newInvoice });
   } catch (error: any) {
+    res.status(500).json({ error: 'Failed to save invoice.', details: error.message });
+  }
+});
+
+*/
+
+// ROUTE 3: Save a new invoice record (Create)
+router.post('/', async (req, res) => {
+  console.log('--- SAVE INVOICE ENDPOINT HIT ---');
+  try {
+    console.log('1. Received request body:', JSON.stringify(req.body, null, 2));
+
+    const invoiceData = req.body;
+
+    // Manual validation check
+    if (!invoiceData.fileId || !invoiceData.fileName || !invoiceData.vendor || !invoiceData.invoice) {
+      console.error('Validation failed: A required top-level field is missing.');
+      return res.status(400).json({ error: 'Request body is missing required fields.' });
+    }
+
+    console.log('2. Data appears valid. Creating new Mongoose document...');
+    const newInvoice = new Invoice(invoiceData);
+    console.log('3. Document created in memory. Now attempting to save to the database...');
+    
+    await newInvoice.save();
+    
+    console.log('4. --- INVOICE SAVED SUCCESSFULLY ---');
+    res.status(201).json({ message: 'Invoice saved successfully!', invoice: newInvoice });
+
+  } catch (error: any) {
+    // If the error happens here, this CATCH block WILL run.
+    console.error('---!!! AN ERROR WAS CAUGHT !!!---');
+    console.error('Error details:', error);
     res.status(500).json({ error: 'Failed to save invoice.', details: error.message });
   }
 });

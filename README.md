@@ -1,135 +1,77 @@
-# Turborepo starter
+# Smart Invoice Processor or PDF Viewer + Data Extraction Dashboard - Flowbit Internship Assignment
 
-This Turborepo starter is maintained by the Turborepo core team.
+This project is a full-stack PDF invoice extraction dashboard built as part of the internship assignment for Flowbit Private Limited.
 
-## Using this example
+## Deployed Links
 
-Run the following command:
+* **Web App:** [https://YOUR_WEB_APP_URL.vercel.app](https://YOUR_WEB_APP_URL.vercel.app)
+* **API:** [https://YOUR_API_URL.vercel.app](https://YOUR_API_URL.vercel.app)
 
-```sh
-npx create-turbo@latest
-```
+## Features
 
-## What's inside?
+* **PDF Upload & Viewer:** Upload PDF invoices and view them in a pannable, zoomable interface with page navigation.
+* **AI Data Extraction:** Use either Google Gemini or Groq to automatically extract structured data from invoices.
+* **Full CRUD Functionality:**
+    * **Create:** Save extracted and edited invoice data to MongoDB.
+    * **Read:** View all saved invoices in a searchable list.
+    * **Update:** Load any saved invoice back into the form for editing.
+    * **Delete:** Remove invoice records from the database.
+* **Dynamic Forms:** All extracted fields are editable, including dynamically adding or removing line items.
 
-This Turborepo includes the following packages/apps:
+## Tech Stack
 
-### Apps and Packages
+* **Monorepo:** Turborepo
+* **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui
+* **Backend:** Node.js, Express, TypeScript
+* **Database:** MongoDB Atlas
+* **AI:** Google Gemini & Groq APIs
+* **File Storage:** Vercel Blob
+* **Deployment:** Vercel
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+## Running Locally
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+1.  **Clone the repository:**
+    ```bash
+    git clone <YOUR_REPO_URL>
+    cd flowbit-assignment
+    ```
 
-### Utilities
+2.  **Install dependencies:**
+    ```bash
+    pnpm install
+    ```
 
-This Turborepo has some additional tools already setup for you:
+3.  **Set up environment variables:**
+    Create a `.env` file in the `apps/api` directory (`apps/api/.env`) and add the following variables:
+    ```
+    MONGODB_URI=your_mongodb_connection_string
+    GEMINI_API_KEY=your_gemini_api_key
+    GROQ_API_KEY=your_groq_api_key
+    BLOB_READ_WRITE_TOKEN=your_vercel_blob_token
+    ```
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+4.  **Run the development servers:**
+    ```bash
+    # Run both web and api apps
+    pnpm dev
+    ```
+    * Frontend will be available at `http://localhost:3000`.
+    * Backend will be available at `http://localhost:8000`.
 
-### Build
+## API Documentation
 
-To build all apps and packages, run the following command:
+### Main Routes
 
-```
-cd my-turborepo
+* **`POST /api/invoices/upload`**: Uploads a PDF file.
+    * Body: `multipart/form-data` with a `pdf` field.
+    * Response: `{ "fileId": "string", "fileName": "string" }`
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
+* **`POST /api/invoices/extract`**: Extracts data from an uploaded PDF.
+    * Body: `{ "fileId": "string", "model": "gemini" | "groq" }`
+    * Response: The extracted invoice JSON object.
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+* **`POST /api/invoices`**: Creates a new invoice record.
+* **`GET /api/invoices`**: Lists all invoices. Supports search with `?q=...`.
+* **`GET /api/invoices/:id`**: Gets a single invoice.
+* **`PUT /api/invoices/:id`**: Updates an invoice.
+* **`DELETE /api/invoices/:id`**: Deletes an invoice.

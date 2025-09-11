@@ -1,5 +1,6 @@
 'use client';
 
+import { type InvoiceData } from '@/lib/types';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -11,6 +12,7 @@ import { InvoiceForm } from '@/components/ui/InvoiceForm';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+
 const PdfViewer = dynamic(() => import('@/components/ui/PdfViewer').then((mod) => mod.PdfViewer), { 
     ssr: false, 
     loading: () => <p className="text-center">Loading PDF viewer...</p> 
@@ -21,7 +23,8 @@ type AIModel = 'gemini' | 'groq';
 export default function Home() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [extractedData, setExtractedData] = useState<any | null>(null);
+  //const [extractedData, setExtractedData] = useState<any | null>(null);
+  const [extractedData, setExtractedData] = useState<InvoiceData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedModel, setSelectedModel] = useState<AIModel>('groq');
   
