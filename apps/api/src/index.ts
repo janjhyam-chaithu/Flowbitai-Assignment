@@ -6,32 +6,31 @@ import invoiceRoutes from './routes/invoiceRoutes';
 
 dotenv.config();
 
-// Connect to DB (catch errors so serverless doesn't crash silently)
 connectDB().catch((err) => {
   console.error('DB connection error', err);
+  process.exit(1);
 });
 
 const app = express();
 
+// --- THIS IS THE FINAL CORS FIX ---
+// This configuration is the most permissive and will allow all requests from your frontend.
+// It MUST be placed before your routes.
+app.use(cors({
+  origin: '*', // Allows all origins
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'], // Allows all standard methods
+  allowedHeaders: ['Content-Type', 'Authorization'], // Allows common headers
+}));
+
 // Middlewares
-
-// Configure CORS to allow requests specifically from live frontend URL
-const corsOptions = {
-  origin: 'https://flowbitai-assignment-web.vercel.app', // <-- Use my live frontend URL
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type'],
-};
-
-app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
+// Routes
 app.get('/', (_req, res) => {
   res.status(200).json({ message: 'API is running!' });
 });
 
 app.use('/api/invoices', invoiceRoutes);
 
-// Export the app for Vercel (serverless) to use.
-// IMPORTANT: do NOT call app.listen() here.
 export default app;
