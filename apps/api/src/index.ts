@@ -14,7 +14,15 @@ connectDB().catch((err) => {
 const app = express();
 
 // Middlewares
-app.use(cors());
+
+// Configure CORS to allow requests specifically from live frontend URL
+const corsOptions = {
+  origin: 'https://flowbitai-assignment-web.vercel.app', // <-- Use my live frontend URL
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type'],
+};
+
+app.use(cors(corsOptions));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
