@@ -4,8 +4,8 @@ This project is a full-stack PDF invoice extraction dashboard built as part of t
 
 ## Deployed Links
 
-* **Web App:** [https://YOUR_WEB_APP_URL.vercel.app](https://YOUR_WEB_APP_URL.vercel.app)
-* **API:** [https://YOUR_API_URL.vercel.app](https://YOUR_API_URL.vercel.app)
+* **Web App:** [https://flowbitai-assignment-web.vercel.app/]
+* **API:** [https://flowbitai-assignment-api.vercel.app/]
 
 ## Features
 
