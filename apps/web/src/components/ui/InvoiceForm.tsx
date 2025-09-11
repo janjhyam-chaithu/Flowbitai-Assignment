@@ -14,7 +14,7 @@ interface InvoiceFormProps {
 }
 
 export function InvoiceForm({ data, setData }: InvoiceFormProps) {
-  const handleChange = (section: 'vendor' | 'invoice', , field: string, value: string | number) => {
+  const handleChange = (section: 'vendor' | 'invoice', field: string, value: string | number) => {
     setData({
       ...data,
       [section]: { ...data[section], [field]: value },
